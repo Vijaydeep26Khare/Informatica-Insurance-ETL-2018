@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<POWERMART>
+  <FOLDER NAME="Insurance_DW" DESCRIPTION="Reference mapping export">
+    <MAPPING NAME="m_Insurance_Load_Customers" DESCRIPTION="Load customer SCD2 dimension">
+      <SOURCE NAME="STG_CUSTOMER" DBDNAME="Insurance_Source" />
+      <TARGET NAME="DW_CUSTOMER_SCD2" DBDNAME="Insurance_DW" />
+      <TRANSFORMATION NAME="SQ_STG_CUSTOMER" TYPE="Source Qualifier">
+        <ATTRIBUTE NAME="Source Table" VALUE="STG_CUSTOMER"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION NAME="EXP_Validate_Customer" TYPE="Expression">
+        <FIELD NAME="SOURCE_CUSTOMER_ID" EXP="IIF(ISNULL(SOURCE_CUSTOMER_ID),'R001',SOURCE_CUSTOMER_ID)"/>
+        <FIELD NAME="REJECT_FLAG" EXP="IIF(ISNULL(SOURCE_CUSTOMER_ID) OR ISNULL(FIRST_NAME) OR ISNULL(LAST_NAME),1,0)"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION NAME="lkp_Customer_Current" TYPE="Lookup">
+        <ATTRIBUTE NAME="Lookup Table" VALUE="DW_CUSTOMER_SCD2"/>
+        <ATTRIBUTE NAME="Lookup Condition" VALUE="SOURCE_CUSTOMER_ID"/>
+        <ATTRIBUTE NAME="Filter" VALUE="CURRENT_FLAG='Y'"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION NAME="UPD_Close_Current" TYPE="Update Strategy">
+        <ATTRIBUTE NAME="Changed Row" VALUE="DD_UPDATE"/>
+        <ATTRIBUTE NAME="Unchanged Row" VALUE="DD_IGNORE"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION NAME="UPD_Insert_Current" TYPE="Update Strategy">
+        <ATTRIBUTE NAME="New or Changed Row" VALUE="DD_INSERT"/>
+      </TRANSFORMATION>
+    </MAPPING>
+  </FOLDER>
+</POWERMART>

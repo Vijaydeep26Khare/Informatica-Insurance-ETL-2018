@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<POWERMART>
+  <FOLDER NAME="Insurance_DW" DESCRIPTION="Premium mapping export">
+    <MAPPING NAME="m_Insurance_Load_Premiums" DESCRIPTION="Load premium fact transactions">
+      <SOURCE NAME="STG_PREMIUM" DBDNAME="Insurance_Source"/>
+      <TARGET NAME="DW_PREMIUM_FACT" DBDNAME="Insurance_DW"/>
+      <TRANSFORMATION NAME="SQ_STG_PREMIUM" TYPE="Source Qualifier"/>
+      <TRANSFORMATION NAME="lkp_Policy" TYPE="Lookup">
+        <ATTRIBUTE NAME="Lookup Table" VALUE="DW_POLICY"/>
+        <ATTRIBUTE NAME="Lookup Condition" VALUE="POLICY_NUMBER"/>
+        <ATTRIBUTE NAME="Filter" VALUE="CURRENT_FLAG='Y'"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION NAME="EXP_Validate_Premium" TYPE="Expression">
+        <FIELD NAME="REJECT_FLAG" EXP="IIF(ISNULL(PREMIUM_ID) OR ISNULL(POLICY_NUMBER) OR AMOUNT &lt;= 0,1,0)"/>
+      </TRANSFORMATION>
+    </MAPPING>
+  </FOLDER>
+</POWERMART>

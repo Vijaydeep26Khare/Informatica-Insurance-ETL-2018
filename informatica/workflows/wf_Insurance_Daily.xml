@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<POWERMART>
+  <FOLDER NAME="Insurance_DW" DESCRIPTION="Daily insurance warehouse workflow">
+    <WORKFLOW NAME="wf_Insurance_Daily" REUSABLE="NO">
+      <SESSION NAME="s_Load_Customers" MAPPING="m_Insurance_Load_Customers">
+        <ATTRIBUTE NAME="Fail on Reject" VALUE="NO"/>
+      </SESSION>
+      <SESSION NAME="s_Load_Policies" MAPPING="m_Insurance_Load_Policies">
+        <ATTRIBUTE NAME="Depends On" VALUE="s_Load_Customers"/>
+      </SESSION>
+      <SESSION NAME="s_Load_Claims" MAPPING="m_Insurance_Load_Claims">
+        <ATTRIBUTE NAME="Depends On" VALUE="s_Load_Policies"/>
+      </SESSION>
+      <SESSION NAME="s_Load_Premiums" MAPPING="m_Insurance_Load_Premiums">
+        <ATTRIBUTE NAME="Depends On" VALUE="s_Load_Policies"/>
+      </SESSION>
+    </WORKFLOW>
+  </FOLDER>
+</POWERMART>

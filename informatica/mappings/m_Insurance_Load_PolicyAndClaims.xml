@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<POWERMART>
+  <FOLDER NAME="Insurance_DW" DESCRIPTION="Policy and claim mapping exports">
+    <MAPPING NAME="m_Insurance_Load_Policies" DESCRIPTION="Load policy dimension">
+      <SOURCE NAME="STG_POLICY"/>
+      <TARGET NAME="DW_POLICY"/>
+      <TRANSFORMATION NAME="SQ_STG_POLICY" TYPE="Source Qualifier"/>
+      <TRANSFORMATION NAME="lkp_Customer" TYPE="Lookup">
+        <ATTRIBUTE NAME="Lookup Table" VALUE="DW_CUSTOMER_SCD2"/>
+        <ATTRIBUTE NAME="Lookup Condition" VALUE="SOURCE_CUSTOMER_ID"/>
+        <ATTRIBUTE NAME="Filter" VALUE="CURRENT_FLAG='Y'"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION NAME="EXP_Validate_Policy" TYPE="Expression">
+        <FIELD NAME="REJECT_FLAG" EXP="IIF(ISNULL(POLICY_NUMBER) OR ISNULL(SOURCE_CUSTOMER_ID),1,0)"/>
+      </TRANSFORMATION>
+    </MAPPING>
+    <MAPPING NAME="m_Insurance_Load_Claims" DESCRIPTION="Load claim records">
+      <SOURCE NAME="STG_CLAIM"/>
+      <TARGET NAME="DW_CLAIM"/>
+      <TRANSFORMATION NAME="lkp_Policy" TYPE="Lookup">
+        <ATTRIBUTE NAME="Lookup Table" VALUE="DW_POLICY"/>
+        <ATTRIBUTE NAME="Lookup Condition" VALUE="POLICY_NUMBER"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION NAME="EXP_Validate_Claim" TYPE="Expression">
+        <FIELD NAME="REJECT_FLAG" EXP="IIF(ISNULL(SOURCE_CLAIM_ID) OR ISNULL(POLICY_NUMBER),1,0)"/>
+      </TRANSFORMATION>
+    </MAPPING>
+  </FOLDER>
+</POWERMART>
